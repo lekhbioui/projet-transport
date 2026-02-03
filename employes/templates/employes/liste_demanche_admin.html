@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1 class="text-2xl font-bold mb-6">📋 Liste des demandes de shift</h1>
+
+<form method="get" class="mb-6 flex gap-3">
+  <input type="text" name="q" placeholder="Rechercher par nom ou chef"
+         value="{{ query }}" class="border px-3 py-2 rounded w-1/3"/>
+  <select name="statut" class="border px-3 py-2 rounded">
+    <option value="">Tous les statuts</option>
+    <option value="EN_ATTENTE" {% if statut == "EN_ATTENTE" %}selected{% endif %}>En attente</option>
+    <option value="ACCEPTE" {% if statut == "ACCEPTE" %}selected{% endif %}>Accepté</option>
+    <option value="REFUSE" {% if statut == "REFUSE" %}selected{% endif %}>Refusé</option>
+  </select>
+  <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded">Filtrer</button>
+</form>
+
+<table class="min-w-full border-collapse border border-gray-300 rounded-lg overflow-hidden">
+  <thead class="bg-gray-100">
+    <tr>
+      <th class="border px-4 py-2 text-left">Employé</th>
+      <th class="border px-4 py-2 text-left">Chef</th>
+      <th class="border px-4 py-2 text-left">Ancien Shift</th>
+      <th class="border px-4 py-2 text-left">Nouveau Shift</th>
+      <th class="border px-4 py-2 text-left">Période</th>
+      <th class="border px-4 py-2 text-left">Statut</th>
+      <th class="border px-4 py-2 text-center">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in demandes %}
+    <tr class="hover:bg-gray-50 transition">
+      <td class="border px-4 py-2">{{ d.employe.nom }} {{ d.employe.prenom }}</td>
+      <td class="border px-4 py-2">{{ d.chef.username }}</td>
+      <td class="border px-4 py-2">{{ d.ancien_shift }}</td>
+      <td class="border px-4 py-2">{{ d.nouveau_shift }}</td>
+      <td class="border px-4 py-2 text-sm text-gray-600">{{ d.date_debut }} → {{ d.date_fin }}</td>
+      <td class="border px-4 py-2">
+        {% if d.statut == "EN_ATTENTE" %}
+          <span class="px-2 py-1 bg-yellow-400 text-black rounded">En attente</span>
+        {% elif d.statut == "ACCEPTE" %}
+          <span class="px-2 py-1 bg-green-500 text-white rounded">Accepté</span>
+        {% elif d.statut == "REFUSE" %}
+          <span class="px-2 py-1 bg-red-500 text-white rounded">Refusé</span>
+        {% endif %}
+      </td>
+      <td class="border px-4 py-2 text-center">
+        {% if d.statut == "EN_ATTENTE" %}
+          <a href="{% url 'accepter_shift' d.id %}" class="bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700">Accepter</a>
+          <a href="{% url 'refuser_shift' d.id %}" class="bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700">Refuser</a>
+        {% else %}
+          <span class="text-gray-500 text-sm italic">Aucune action</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" class="text-center py-4 text-gray-500">Aucune demande trouvée.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

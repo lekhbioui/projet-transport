@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Connexion</title>
+    <link rel="stylesheet" href="{% static 'employes/liste.css' %}">
+    <link rel="stylesheet" href="{% static 'login.css' %}">
+</head>
+<body>
+
+<div class="auth-layout">
+    <div class="card auth-card">
+        
+        <!-- Ajout du logo -->
+        <div class="logo-container">
+            <img src="{% static 'employes/logo.png' %}" alt="Logo" class="logo">
+        </div>
+
+        <div class="auth-header">
+            <h1>Connexion</h1>
+            <p class="subtitle">Accédez à votre espace</p>
+        </div>
+
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="django-as-p">
+                {{ form.as_p }}
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-full">Se connecter</button>
+            </div>
+        </form>
+
+        <div class="auth-footer">
+            <p class="muted">Besoin d’aide ? Contactez l’administrateur.</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

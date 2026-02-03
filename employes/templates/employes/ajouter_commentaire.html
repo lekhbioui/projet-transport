@@ -1,0 +1,123 @@
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titre }}</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans min-h-screen flex items-center justify-center p-4">
+<div class="max-w-3xl mx-auto mt-6 p-6 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800">
+
+  <!-- ✅ Messages de notification -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="mb-4 p-4 rounded-lg flex items-center justify-between
+        {% if message.tags == 'success' %}bg-green-100 text-green-800 border border-green-300
+        {% elif message.tags == 'error' %}bg-red-100 text-red-800 border border-red-300
+        {% elif message.tags == 'warning' %}bg-yellow-100 text-yellow-800 border border-yellow-300
+        {% else %}bg-blue-100 text-blue-800 border border-blue-300{% endif %}">
+        <div class="flex items-center">
+          {% if message.tags == 'success' %}
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+          {% elif message.tags == 'error' %}
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+            </svg>
+          {% endif %}
+          <span>{{ message }}</span>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-lg font-bold hover:opacity-70">&times;</button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Titre -->
+  <h2 class="text-3xl font-extrabold text-gray-800 dark:text-gray-100 mb-4">
+    Commentaires pour {{ employe.nom }} {{ employe.prenom }}
+  </h2>
+  <hr class="border-gray-200 dark:border-gray-700 mb-6">
+
+  <!-- Formulaire ajout commentaire -->
+  <form method="POST" class="space-y-4 mb-6">
+    {% csrf_token %}
+    
+    {% for field in form %}
+      <div class="flex flex-col">
+        <label for="{{ field.id_for_label }}" class="mb-1 font-medium text-gray-700 dark:text-gray-200">{{ field.label }}</label>
+        {{ field|add_class:"w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100" }}
+        {% for error in field.errors %}
+          <span class="text-red-600 text-sm mt-1">{{ error }}</span>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <!-- ✅ Boutons Ajouter et Retour -->
+    <div class="flex flex-wrap gap-3">
+      <button type="submit" class="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow hover:bg-indigo-700 transition">
+        Ajouter un commentaire
+      </button>
+      
+      <!-- Bouton Retour -->
+      <button type="button" onclick="history.back()" 
+              class="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold rounded-xl shadow hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Retour
+      </button>
+    </div>
+  </form>
+
+  <!-- Historique des commentaires -->
+  <h4 class="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-3">Historique des commentaires :</h4>
+  
+  <div class="space-y-4 max-h-96 overflow-y-auto">
+    {% for c in commentaires %}
+      <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl shadow border border-gray-100 dark:border-gray-700 flex justify-between items-start">
+        <div>
+          <p class="text-gray-800 dark:text-gray-200">{{ c.contenu }}</p>
+          <small class="text-gray-500 dark:text-gray-400">
+            Par {{ c.auteur.username|default:"Admin" }} le {{ c.date_creation|date:"d/m/Y H:i" }}
+          </small>
+        </div>
+        {% if request.user == c.auteur or request.user.is_superuser %}
+        <form method="POST" action="{% url 'supprimer_commentaire' c.id %}" 
+              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce commentaire ?');">
+          {% csrf_token %}
+          <button type="submit" class="text-red-600 hover:text-red-800 font-bold ml-4">Supprimer</button>
+        </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="text-gray-500 dark:text-gray-400">Aucun commentaire pour cet employé.</p>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- ✅ Auto-fermeture des messages après 5 secondes -->
+<script>
+  setTimeout(function() {
+    document.querySelectorAll('.mb-4.p-4.rounded-lg').forEach(function(el) {
+      el.style.transition = 'opacity 0.5s';
+      el.style.opacity = '0';
+      setTimeout(function() { el.remove(); }, 500);
+    });
+  }, 5000);
+</script>
+
+</body>
+</html>
+{% endblock %}

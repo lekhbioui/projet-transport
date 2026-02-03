@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Plan de Dimanche</title>
+    <link rel="stylesheet" href="{% static 'employes/liste.css' %}">
+    <link rel="stylesheet" href="{% static 'employes/rechercher.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+</head>
+
+<body>
+<div class="main-wrapper">
+
+    <div class="content-area">
+        <!-- HEADER -->
+        <header class="page-header">
+        <div class="logo">
+            <img src="{% static 'employes/logo.png' %}" alt="Logo">
+            <div class="page-title">
+                <h1>Plan de Dimanche</h1>
+                <p class="subtitle">
+                    Planifiez les shifts du dimanche sans impacter le shift de base
+                                    </p>
+            </div>
+        </div>
+        <div class="action-container">
+             <a href="{% url 'liste_employes' %}" class="btn-back"> Retour à ma liste</a>
+        </div>
+    </header>
+
+        <div class="stats-cards">
+            <div class="card stat-card actif">
+                <p>Dimanche concerné</p>
+                <h2>➝ {{ end_week|date:"d/m/Y" }}</h2>
+            </div>
+            <div class="card stat-card total">
+                <p>Total Employés</p>
+                <h2>{{ employes|length }}</h2>
+            </div>
+        </div>
+
+
+        <!-- MESSAGES -->
+        <!-- {% if messages %}
+          {% for msg in messages %}
+            <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %} -->
+
+        <!-- FORMULAIRE PRINCIPAL -->
+        <form method="POST" id="form-dimanche">
+            {% csrf_token %}
+            <div class="card">
+                <div class="table-responsive" style="max-height: 550px;">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Chef</th>
+                                <th>Matricule</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Station</th>
+                                <th>Shift semaine</th>
+                                <th class="text-center">Travaille dimanche</th>
+                                <th>Shift dimanche</th>
+                                <th class="text-center">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for block in chefs_data %}
+                            {% for e in block.employes %}
+                                <tr>
+                                    <td>{{ block.chef.username }}</td>
+                                    <td>{{ e.matricule }}</td>
+                                    <td>{{ e.nom }}</td>
+                                    <td>{{ e.prenom }}</td>
+                                    <td>{{ e.station }}</td>
+                                    <td>{{ e.shift }}</td>
+                                    <td class="text-center">
+                                        <input type="checkbox" name="dimanche_ids" value="{{ e.id }}" class="form-check-input chk-dimanche"
+                                               {% if e.travaille_dimanche %}checked{% endif %}>
+                                    </td>
+                                    <td>
+                                        <select class="form-select form-select-sm" name="shift_dimanche_{{ e.id }}"
+                                                {% if not e.travaille_dimanche %}disabled{% endif %}>
+                                            <option value="">-- Choisir --</option>
+                                            {% for value,label in shift_choices %}
+                                                <option value="{{ value }}" {% if e.shift_dimanche == value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if e.statut_dimanche == "EN_ATTENTE" %}
+                                            <span class="badge bg-warning text-dark">EN ATTENTE</span>
+                                        {% elif e.statut_dimanche == "ACCEPTE" %}
+                                            <span class="badge bg-success">Accepté</span>
+                                        {% elif e.statut_dimanche == "REFUSE" %}
+                                            <span class="badge bg-danger">Refusé</span>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted">Aucun employé trouvé</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div>
+                    {% if has_selection %}
+                        <a href="?reset=1" class="btn btn-warning">♻ Réinitialiser</a>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    💾 Enregistrer
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Active/désactive le select selon la case cochée
+    document.querySelectorAll('.chk-dimanche').forEach(chk => {
+        chk.addEventListener('change', e => {
+            const select = e.target.closest('tr').querySelector('select');
+            if (!select) return;
+            select.disabled = !e.target.checked;
+            if (!e.target.checked) {
+                select.selectedIndex = 0; // remet sur "-- Choisir --"
+            }
+        });
+    });
+</script>
+</body>
+</html>

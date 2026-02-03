@@ -1,0 +1,104 @@
+{% load static %}
+{% load widget_tweaks %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titre }}</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- jQuery + Select2 -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <!-- Style personnalisé pour le mode sombre -->
+  <style>
+    .select2-container--default .select2-selection--single {
+      height: 44px !important;
+      padding: 6px 12px;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      background-color: white;
+    }
+    .dark .select2-container--default .select2-selection--single {
+      background-color: #374151;
+      border-color: #4b5563;
+      color: white;
+    }
+    .dark .select2-dropdown {
+      background-color: #1f2937;
+      color: white;
+      border-color: #4b5563;
+    }
+    .select2-selection__rendered {
+      line-height: 28px !important;
+    }
+    .select2-selection__arrow {
+      height: 100% !important;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100 dark:bg-gray-900 font-[Inter] text-gray-900 dark:text-gray-100 flex items-center justify-center min-h-screen p-6">
+
+  <div class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-8">
+
+    <!-- En-tête -->
+    <div class="text-center mb-8">
+      <img src="{% static 'employes/logo.png' %}" alt="Logo" class="w-16 h-16 mx-auto mb-3">
+      <h1 class="text-2xl font-bold">{{ titre }}</h1>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Veuillez remplir le formulaire ci-dessous</p>
+    </div>
+
+    <!-- Formulaire -->
+    <form method="post" class="space-y-5">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block mb-2 text-sm font-semibold">{{ field.label }}</label>
+
+        {% if field.name == "station" %}
+          {{ field|add_class:"select2 w-full border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100" }}
+        {% else %}
+          {{ field|add_class:"w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100" }}
+        {% endif %}
+
+        {% for error in field.errors %}
+          <p class="text-red-500 text-sm mt-1">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <!-- Boutons -->
+      <div class="flex justify-between mt-6">
+        <a href="{% url 'admin_gestion_employes' %}" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition">
+          Annuler
+        </a>
+        <button type="submit" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+          Enregistrer
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Initialisation de Select2 -->
+  <script>
+    $(document).ready(function() {
+      $('.select2').select2({
+        placeholder: "Rechercher une station...",
+        allowClear: true,
+        width: '100%'
+      });
+    });
+  </script>
+
+</body>
+</html>

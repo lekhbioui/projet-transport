@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Plan de la semaine prochaine</title>
+    <link rel="stylesheet" href="{% static 'employes/liste.css' %}">
+    <link rel="stylesheet" href="{% static 'employes/rechercher.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+</head>
+<body>
+<div class="main-wrapper">
+    
+
+    <div class="content-area">
+        <header class="page-header">
+        <div class="logo">
+            <img src="{% static 'employes/logo.png' %}" alt="Logo">
+            <div class="page-title">
+                <h1>Rechercher un employé</h1>
+                <p class="subtitle">
+                    Gérez les shifts pour vos collaborateurs la semaine suivante
+                                    </p>
+            </div>
+        </div>
+        <div class="action-container">
+             <a href="{% url 'liste_employes' %}" class="btn-back"> Retour à ma liste</a>
+        </div>
+    </header>
+
+        <div class="stats-cards">
+            <div class="card stat-card actif">
+                <p>Semaine prochaine</p>
+                <h2>{{ start_next_week|date:"d-m-Y" }} ➝ {{ end_next_week|date:"d-m-Y" }}
+    (Semaine {{ semaine_prochaine }})</h2>
+            </div>
+            <div class="card stat-card total">
+                <p>Total Employés</p>
+                <h2>{{ employes|length }}</h2>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <form method="get" class="search-form">
+            <div class="input-group">
+                <input type="text" name="q" placeholder="Matricule, nom ou prénom" value="{{ query|default:'' }}" />
+                <button type="submit" class="btn btn-primary">Rechercher</button>
+                {% if query %}
+                    <a href="{% url 'plan_semaine_prochaine' %}" class="btn btn-light">Réinitialiser</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <!-- Formulaire modification multiple -->
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="redirect" value="{% url 'plan_semaine_prochaine' %}">
+            <div class="card">
+   <div class="overflow-y-auto max-h-[500px]">
+    <table class="table-auto w-full border-collapse border border-gray-200">
+        <thead class="bg-gray-100 sticky top-0">
+            <tr>
+                <th class="border px-3 py-2"><input type="checkbox" id="select-all" /></th>
+                <th class="border px-3 py-2">Matricule</th>
+                <th class="border px-3 py-2">Nom</th>
+                <th class="border px-3 py-2">Prénom</th>
+                <th class="border px-3 py-2">Adresse</th>
+                <th class="border px-3 py-2">Chef</th>
+                <th class="border px-3 py-2">Shift prévu (ou demandé)</th> <!-- Texte mis à jour -->
+                <th class="border px-3 py-2">Statut Shift</th> <!-- Ajout de la colonne statut -->
+                <th class="border px-3 py-2">Période</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in employes %}
+            <tr class="hover:bg-gray-50">
+                <td class="border px-3 py-2"><input type="checkbox" name="employes_ids" value="{{ e.id }}" class="select-emp" /></td>
+                <td class="border px-3 py-2">{{ e.matricule }}</td>
+                <td class="border px-3 py-2">{{ e.nom }}</td>
+                <td class="border px-3 py-2">{{ e.prenom }}</td>
+                <td class="border px-3 py-2">{{ e.station }}</td>
+                <td class="border px-3 py-2">{{ e.chef.username }}</td>
+
+                <!-- Shift semaine prochaine ou demandé -->
+                <td class="border px-3 py-2">
+                    {% if e.shift_semaine_prochaine %}
+                        {{ e.shift_semaine_prochaine.nouveau_shift }}
+                        {% if e.shift_semaine_prochaine.statut == "EN_ATTENTE" %}
+                            <span class="text-sm text-yellow-600">(en attente)</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-gray-500">-</span>
+                    {% endif %}
+                </td>
+
+                <!-- Statut shift semaine prochaine -->
+                <td class="border px-3 py-2">
+                    {% if e.shift_semaine_prochaine %}
+                        {% if e.shift_semaine_prochaine.statut == "EN_ATTENTE" %}
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">En attente</span>
+                        {% elif e.shift_semaine_prochaine.statut == "ACCEPTE" %}
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Accepté</span>
+                        {% elif e.shift_semaine_prochaine.statut == "REFUSE" %}
+                             <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Refusé</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-gray-500">Aucun</span>
+                    {% endif %}
+                </td>
+
+                <!-- Période shift semaine prochaine -->
+                <td class="border px-3 py-2">
+                    {% if e.shift_semaine_prochaine and e.shift_semaine_prochaine.date_debut %}
+                        {{ e.shift_semaine_prochaine.date_debut|date:"d-m-Y" }} ➝ {{ e.shift_semaine_prochaine.date_fin|date:"d-m-Y" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="9" class="border px-3 py-2 text-center text-gray-500">Aucun employé</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+            </div>
+
+            <div class="shift-action d-flex align-items-end gap-2 mb-3">
+                <div class="flex-grow-1">
+                    <label for="shift" class="form-label visually-hidden">Shift</label>
+                    <select name="shift" id="shift" class="form-select" required>
+                        <option value="">--Choisir un shift--</option>
+                        <option value="MATIN">Matin</option>
+                        <option value="SOIR">Soir</option>
+                        <option value="NUIT">Nuit</option>
+                        <option value="MATIN12H">Matin 12h</option>
+                        <option value="SOIR12H">Soir 12h</option>
+                        <option value="Administratif">Administratif (08:00 - 17:30)</option>
+                        <option value="CONGÉ">Congé</option>
+                        <option value="ANNULER">Annuler</option>
+                    </select>
+                </div>
+
+                <div class="flex-grow-2">
+    <input type="hidden" id="date_debut" name="date_debut" value="{{ start_next_week|date:'Y-m-d' }}">
+    <input type="hidden" id="date_fin" name="date_fin" value="{{ end_next_week|date:'Y-m-d' }}">
+</div>
+
+                <div>
+                    <button type="submit" class="bg-white text-red-600 border border-red-600 font-medium px-4 py-2 rounded transition-colors duration-300 hover:bg-red-600 hover:text-white" formaction="{% url 'modifier_shift_multiple' %}">
+                        Appliquer
+                    </button>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    // Cocher/décocher toutes les cases
+    const selectAll = document.getElementById('select-all');
+    const checkboxes = document.querySelectorAll('.select-emp');
+
+    selectAll.addEventListener('change', function() {
+        checkboxes.forEach(cb => cb.checked = this.checked);
+    });
+
+    // Initialisation du DateRangePicker
+   // Initialisation du DateRangePicker
+$(function() {
+    $('#date_range').daterangepicker({
+        locale: { format: 'DD-MM-YYYY' },
+        startDate: '{{ start_next_week|date:"d-m-Y" }}',
+        endDate: '{{ end_next_week|date:"d-m-Y" }}',
+        opens: 'right'
+    }, function(start, end, label) {
+        $('#date_debut').val(start.format('YYYY-MM-DD'));
+        $('#date_fin').val(end.format('YYYY-MM-DD'));
+    });
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Mes demandes reçues</title>
+        <link rel="stylesheet" href="{% static 'employes/liste.css' %}">
+        <link rel="stylesheet" href="{% static 'demandes/liste.css' %}">
+        <script src="https://cdn.tailwindcss.com"></script>
+   
+</head>
+<body>
+<div class="container">
+
+    <header class="page-header">
+        <div class="logo">
+            <img src="{% static 'employes/logo.png' %}" alt="Logo">
+            <div class="page-title">
+                <h1>Mes demandes reçues</h1>
+                <p class="subtitle">
+                                    {% if demandes %}Total: {{ demandes|length }}{% else %}Aucune demande pour le moment{% endif %}
+
+                </p>
+            </div>
+        </div>
+        <div class="action-container">
+             <a href="{% url 'liste_employes' %}" class="btn-back"> Retour à ma liste</a>
+        </div>
+    </header>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Employé</th>
+                        <th>Demandeur</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in demandes %}
+                    <tr>
+                        <td>{{ d.employe.nom }} {{ d.employe.prenom }}</td>
+                        <td>{{ d.demandeur.username }}</td>
+                        <td>
+                            <span class="badge
+                                {% if d.statut == 'EN_ATTENTE' %} badge-warning
+                                {% elif d.statut == 'ACCEPTEE' %} badge-success
+                                {% elif d.statut == 'REFUSEE' %} badge-danger
+                                {% else %} badge-muted
+                                {% endif %}
+                            ">
+                                {{ d.get_statut_display|default:d.statut }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if d.statut == 'EN_ATTENTE' %}
+                            <div class="actions-inline">
+                                <a href="{% url 'traiter_demande' d.id 'accepter' %}" class="btn btn-success">✅ Accepter</a>
+                                <a href="{% url 'traiter_demande' d.id 'refuser' %}" class="btn btn-danger">❌ Refuser</a>
+                            </div>
+                            {% else %}
+                            <span class="muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="4">Aucune demande</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

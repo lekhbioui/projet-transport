@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Rechercher un employé</title>
+    <!-- Base (palette, boutons, cartes…) -->
+    <link rel="stylesheet" href="{% static 'employes/liste.css' %}?v={{ now }}">
+    <link rel="stylesheet" href="{% static 'employes/rechercher.css' %}?v={{ now }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body>
+<div class="container">
+
+    <header class="page-header">
+        <div class="logo">
+            <img src="{% static 'employes/logo.png' %}" alt="Logo">
+            <div class="page-title">
+                <h1>Rechercher un employé</h1>
+                <p class="subtitle">
+                    Saisissez un matricule, un nom ou un prénom
+                    {% if query %} • Résultats pour « {{ query }} » ({{ employes|length }}){% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="action-container">
+             <a href="{% url 'liste_employes' %}" class="btn-back"> Retour à ma liste</a>
+        </div>
+    </header>
+
+    <form method="get" class="search-form">
+        <div class="input-group">
+            <input
+                type="text"
+                name="q"
+                placeholder="Matricule, nom ou prénom"
+                value="{{ query|default:'' }}"
+            />
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+            {% if query %}
+                <a href="{% url 'rechercher_employe' %}" class="btn btn-light">Réinitialiser</a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Chef</th>
+                        <th>Shift</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in employes %}
+                    <tr>
+                        <td>{{ e.matricule }}</td>
+                        <td>{{ e.nom }}</td>
+                        <td>{{ e.prenom }}</td>
+                        <td>{{ e.chef.username }}</td>
+                        <td>{{ e.shift }}</td>
+                        <td>
+    {% if e.demande_envoyee %}
+        <span class="badge bg-warning">⏳ Demande envoyée</span>
+    {% else %}
+        <a href="{% url 'envoyer_demande' e.id %}" class="btn btn-primary">📩 Envoyer la demande</a>
+    {% endif %}
+</td>
+
+                    </tr>
+                    {% empty %}
+                    <tr class="empty-row">
+                        <td colspan="5">Aucun employé trouvé</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
